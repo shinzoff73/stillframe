@@ -12,7 +12,7 @@ if (!wallpaper) {
     document.title = "Wallpaper Not Found | stillframe.";
 
     const robotsMeta = document.querySelector('meta[name="robots"]');
-    if (robotsMeta) robotsMeta.setAttribute("content", "noindex, follow");
+    if (robotsMeta && Array.isArray(window.wallpapers) && window.wallpapers.length) robotsMeta.setAttribute("content", "noindex, follow");
 
     const mainEl = document.getElementById("wallpaper-main");
     if (mainEl) {
@@ -30,6 +30,7 @@ if (!wallpaper) {
         `;
     }
 } else {
+    const topAd = document.getElementById("wallpaper-top-ad"); if (topAd) { topAd.hidden = false; topAd.style.display = ""; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (err) { console.warn("AdSense unavailable", err); } }
     // Update SEO Meta Tags, Canonical URL & JSON-LD Schema
     updateWallpaperSEO(wallpaper);
 
@@ -260,7 +261,10 @@ function updateWallpaperSEO(w) {
     };
 
     setMeta('meta[name="description"]', "content", pageDesc);
-    setMeta('link[rel="canonical"]', "href", canonicalUrl);
+    const canonical = document.querySelector('link[rel="canonical"]') || document.createElement("link");
+    canonical.rel = "canonical";
+    canonical.href = canonicalUrl;
+    if (!canonical.isConnected) document.head.appendChild(canonical);
 
     setMeta('meta[property="og:title"]', "content", pageTitle);
     setMeta('meta[property="og:description"]', "content", pageDesc);

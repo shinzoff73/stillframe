@@ -96,10 +96,11 @@ function getAdInterval(gridEl) {
     // 2. Handle Invalid / Unknown Category in URL
     if (rawParam && !matchedCategory) {
         document.title = "Category Not Found | stillframe.";
+        if (allWallpapers.length) document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex, follow">');
         titleEl.textContent = "Category Not Found";
         breadcrumbEl.textContent = "Not Found";
         countEl.textContent = "0 Wallpapers";
-        descEl.textContent = `We couldn't find a category matching "${rawParam}". Choose one of the collections above to browse wallpapers.`;
+        descEl.textContent = `We couldn't find a category matching "${rawParam}". Choose one of the collections below to browse wallpapers.`;
         grid.innerHTML = `
             <div class="col-span-full py-12 text-center border border-zinc-800 rounded-2xl bg-zinc-950/40">
                 <p class="text-zinc-400 mb-4">No wallpapers found for this category.</p>
@@ -116,13 +117,19 @@ function getAdInterval(gridEl) {
     const filteredWallpapers = matchedCategory
         ? allWallpapers.filter(w => w.category === matchedCategory)
         : allWallpapers;
+        if (filteredWallpapers.length) { const topAd = document.getElementById("category-top-ad"); if (topAd) { topAd.style.display = ""; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (err) { console.warn("AdSense unavailable", err); } } }
 
     const displayTitle = matchedCategory ? `${matchedCategory} Wallpapers` : "All Wallpapers";
     const displayDesc = matchedCategory
         ? (CATEGORY_META[matchedCategory] || `Explore our curated ${matchedCategory} wallpaper collection in high resolution.`)
         : "Browse the complete stillframe. collection across every style and category.";
 
-    document.title = `${displayTitle} | stillframe.`;
+    document.title = displayTitle + " for Desktop & Mobile | stillframe.";
+    document.querySelector('meta[name="description"]').setAttribute("content", "Browse " + displayTitle.toLowerCase() + " for desktop and mobile. " + displayDesc);
+    const canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    canonical.href = "https://stillframe.youtubethumbgrabber.xyz/category.html" + (matchedCategory ? "?category=" + encodeURIComponent(matchedCategory) : "");
+    document.head.appendChild(canonical);
     titleEl.innerHTML = matchedCategory
         ? `${matchedCategory} <span class="text-lime-300">Wallpapers.</span>`
         : `All <span class="text-lime-300">Wallpapers.</span>`;
@@ -164,7 +171,7 @@ function getAdInterval(gridEl) {
         if (count % adInterval === 0 && count < filteredWallpapers.length) {
             itemsHtml.push(`
                 <div class="col-span-full my-3 p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/80 flex flex-col items-center justify-center min-h-[140px]">
-                    <span class="text-[11px] uppercase tracking-wider text-zinc-500 mb-2">Sponsored</span>
+                    <span class="text-xs uppercase tracking-wider text-zinc-400 mb-2">Advertisements</span>
                     <ins class="adsbygoogle w-full"
                          style="display:block"
                          data-ad-client="ca-pub-2179785225331533"
